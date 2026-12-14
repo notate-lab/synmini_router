@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sales-agent
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sales-agent}
+  template:
+    metadata:
+      labels: {app: sales-agent}
+    spec:
+      containers:
+      - name: agent
+        image: AGENT_IMAGE
+        imagePullPolicy: Always
+        env: [{name: AGENT_NAME, value: sales_agent}]
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sales-agent
+  namespace: synmini
+spec:
+  selector: {app: sales-agent}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-agent
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: customer-agent}
+  template:
+    metadata:
+      labels: {app: customer-agent}
+    spec:
+      containers:
+      - name: agent
+        image: AGENT_IMAGE
+        imagePullPolicy: Always
+        env: [{name: AGENT_NAME, value: customer_agent}]
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-agent
+  namespace: synmini
+spec:
+  selector: {app: customer-agent}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: documents-agent
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: documents-agent}
+  template:
+    metadata:
+      labels: {app: documents-agent}
+    spec:
+      containers:
+      - name: agent
+        image: AGENT_IMAGE
+        imagePullPolicy: Always
+        env: [{name: AGENT_NAME, value: documents_agent}]
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: documents-agent
+  namespace: synmini
+spec:
+  selector: {app: documents-agent}
+  ports: [{name: http, port: 8000, targetPort: 8000}]

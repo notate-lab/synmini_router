@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synmini-router
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: synmini-router}
+  template:
+    metadata:
+      labels: {app: synmini-router}
+    spec:
+      containers:
+      - name: router
+        image: ROUTER_IMAGE
+        imagePullPolicy: Always
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /openapi.json, port: 8000}
+          initialDelaySeconds: 20
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: {path: /openapi.json, port: 8000}
+          initialDelaySeconds: 30
+          periodSeconds: 20
+        resources:
+          requests: {cpu: 500m, memory: 1Gi}
+          limits: {cpu: "2", memory: 2Gi}
+        volumeMounts:
+        - {name: routing-config, mountPath: /app/routing_config.yaml, subPath: routing_config.yaml}
+      volumes:
+      - name: routing-config
+        configMap: {name: synmini-routing-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: synmini-router
+  namespace: synmini
+spec:
+  type: ClusterIP
+  selector: {app: synmini-router}
+  ports: [{name: http, port: 8000, targetPort: 8000}]

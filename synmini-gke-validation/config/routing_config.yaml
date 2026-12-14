@@ -1,0 +1,58 @@
+routing_weights:
+  domain_score: 0.45
+  kv_cache_hit: 0.40
+  server_capacity: 0.15
+
+thresholds:
+  semantic_hit_min: 0.72
+  fallback_min_score: 0.20
+
+targets:
+  - id: "sales_analytics"
+    enabled: true
+    domain_tags: ["売上", "販売", "顧客", "経済", "商品", "価格", "分析"]
+    llm_server:
+      node_name: "sales-agent"
+      endpoint: "http://sales-agent:8000/execute"
+      initial_load: 0.10
+      warmup_text: "顧客別の売上推移、販売数量、売上高、前年同期比を集計して分析するデータです。"
+      cached_prefix: "[DOMAIN:売上] [TAGS:顧客,売上推移,販売数量]"
+    agent_name: "sales_agent"
+    target_db: "sales_db"
+
+  - id: "customer_profile"
+    enabled: true
+    domain_tags: ["顧客", "会員", "契約", "属性", "顧客情報"]
+    llm_server:
+      node_name: "customer-agent"
+      endpoint: "http://customer-agent:8000/execute"
+      initial_load: 0.10
+      warmup_text: "顧客属性、会員情報、契約状況、顧客プロフィールを検索するデータです。"
+      cached_prefix: "[DOMAIN:顧客] [TAGS:顧客属性,会員情報,契約]"
+    agent_name: "customer_agent"
+    target_db: "customer_db"
+
+  - id: "document_retrieval"
+    enabled: true
+    domain_tags: ["文書", "資料", "規程", "報告", "文書検索", "情報"]
+    llm_server:
+      node_name: "documents-agent"
+      endpoint: "http://documents-agent:8000/execute"
+      initial_load: 0.10
+      warmup_text: "社内文書、業務マニュアル、報告書、規程、ナレッジ資料を検索するデータです。"
+      cached_prefix: "[DOMAIN:文書] [TAGS:社内文書,報告書,規程]"
+    agent_name: "documents_agent"
+    target_db: "documents_db"
+
+  - id: "general_fallback"
+    enabled: true
+    is_fallback: true
+    domain_tags: ["一般", "問い合わせ", "情報"]
+    llm_server:
+      node_name: "sales-agent"
+      endpoint: "http://sales-agent:8000/execute"
+      initial_load: 0.05
+      warmup_text: "一般的な問い合わせを受け付けるための汎用的な情報です。"
+      cached_prefix: "[DOMAIN:一般] [TAGS:問い合わせ,一般情報]"
+    agent_name: "sales_agent"
+    target_db: "sales_db"

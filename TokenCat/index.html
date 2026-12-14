@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>TokenCat</title>
+    <style>
+      body{background:#0e1220;color:#dfe6f5;font:14px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px}
+        h1{display:flex;align-items:center;gap:10px}
+          h1 b{color:#f08a24}
+            h1 img{height:72px;filter:invert(1);mix-blend-mode:screen}
+              .card{background:#161c2e;border:1px solid #2a3350;border-radius:12px;padding:16px;margin:14px 0}
+                .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+                  small{color:#8b97b5;display:block}
+                    .sl{display:flex;justify-content:space-between}
+                      input[type=range]{width:100%}
+                        .r4{grid-template-columns:repeat(4,1fr)}
+                          @media(max-width:640px){.r4{grid-template-columns:1fr 1fr}}
+                            .g{text-align:center}
+                              .g svg{width:100%;max-width:200px}
+                                .gt{font-size:11px;color:#8b97b5}
+                                  .gv{font-weight:700}
+                                    .big{font-size:22px;color:#4ade80;font-weight:700}
+                                      select,input[type=file]{color:#dfe6f5;background:#0e1220;border:1px solid #2a3350;border-radius:6px;padding:4px 8px}
+                                        .mcp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #2a3350}
+                                          .mcp-in{flex:1;min-width:200px;background:#0e1220;color:#dfe6f5;border:1px solid #2a3350;border-radius:6px;padding:5px 10px;font-size:12px}
+                                            .btn{background:#222a42;color:#dfe6f5;border:1px solid #38bdf8;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+                                              .btn:hover{background:#2a3554}
+                                                .btn-live{border-color:#4ade80;color:#4ade80}
+                                                  .btn-test{border-color:#fbbf24;color:#fbbf24}
+                                                    .mcp-log{margin-top:8px;font-size:11px;color:#8b97b5;max-height:90px;overflow-y:auto}
+                                                    </style>
+                                                  </head>
+                                                  <body>
+                                                    <h1><img src="assets/tokencat.jpg" alt="TokenCat" onerror="this.remove()">TokenCat</h1>
+                                                    
+                                                    <div class="card">
+                                                      <b>Log Import</b><br>
+                                                      <input type="file" id="file">
+                                                      <select id="fmt">
+                                                        <option value="auto">自動判定</option>
+                                                        <option value="cowork">Claude Cowork</option>
+                                                        <option value="claude-code">Claude Code</option>
+                                                        <option value="copilot-json">Copilot (.json)</option>
+                                                        <option value="copilot-jsonl">Copilot (.jsonl)</option>
+                                                      </select>
+                                                      <select id="model"></select>
+                                                      <label><input type="checkbox" id="only" checked> 検索・参照ツールのみ</label>
+                                                      <small id="st">ログ未読込（モデルは models.yaml で設定。e5等はローカル版で setup.bat 実行後に利用可）</small>
+                                                      
+                                                      <div class="mcp-bar">
+                                                        <input type="text" id="proj-dir" class="mcp-in" placeholder="対象プロジェクトのパス（空欄なら現在のフォルダ）">
+                                                        <button type="button" id="btn-reg" class="btn btn-live">⚡ 3ツール登録 ＆ Live開始</button>
+                                                        <button type="button" id="btn-test" class="btn btn-test">🧪 テスト送信</button>
+                                                        <button type="button" id="btn-reset" class="btn" style="border-color:#8b97b5;color:#8b97b5">リセット</button>
+                                                      </div>
+                                                      <small id="mcp-st">MCP Live: 待機中（start.bat または node serve.mjs 起動後にボタンが有効になります）</small>
+                                                      <div id="mcp-log" class="mcp-log"></div>
+                                                    </div>
+                                                    
+                                                    <div class="card">
+                                                      <b>Thresholds</b>
+                                                      <div class="row" style="margin-top:8px">
+                                                        <div>
+                                                          <div class="sl">W1 Similarity<span id="v-w1"></span></div>
+                                                          <small>高いほど類似度の高いQueryだけ重複判定</small>
+                                                          <input type="range" id="s-w1" min="0.3" max="1" step="0.01" value="0.85">
+                                                        </div>
+                                                        <div>
+                                                          <div class="sl">W2 Search Necessity<span id="v-w2"></span></div>
+                                                          <small>高いほど多くの検索を不要候補化</small>
+                                                          <input type="range" id="s-w2" min="0" max="1" step="0.01" value="0.40">
+                                                        </div>
+                                                        <div>
+                                                          <div class="sl">W3 Data Source<span id="v-w3"></span></div>
+                                                          <small>高いほど関連度の高いSourceだけ残す</small>
+                                                          <input type="range" id="s-w3" min="0" max="0.7" step="0.01" value="0.30">
+                                                        </div>
+                                                        <div>
+                                                          <div class="sl">W4 Result Adoption<span id="v-w4"></span></div>
+                                                          <small>この値より関連度の低い結果は候補</small>
+                                                          <input type="range" id="s-w4" min="0" max="1" step="0.01" value="0.55">
+                                                        </div>
+                                                      </div>
+                                                    </div>
+                                                    
+                                                    <div class="card">
+                                                      <b>Reduction Potential Meters</b>
+                                                      <div class="row r4" style="margin-top:8px">
+                                                        <div class="g" data-k="w1" data-c="#38bdf8" data-t="W1 SIMILAR QUERIES"></div>
+                                                        <div class="g" data-k="w2" data-c="#4ade80" data-t="W2 SEARCH NECESSITY"></div>
+                                                        <div class="g" data-k="w3" data-c="#fbbf24" data-t="W3 DATA SOURCE"></div>
+                                                        <div class="g" data-k="w4" data-c="#f43f5e" data-t="W4 RESULT ADOPTION"></div>
+                                                      </div>
+                                                    </div>
+                                                    
+                                                    <div class="card">
+                                                      <b>Compression（W1〜W4に該当しなかった結果を、内容の種類別に圧縮）</b>
+                                                      <div class="sl"><small>Keep Ratio：文章(text)のみ。関連の高い文から残す割合</small><span id="v-keep"></span></div>
+                                                      <input type="range" id="s-keep" min="0.1" max="1" step="0.05" value="0.60">
+                                                      <div class="g" data-k="comp" data-c="#a78bfa" data-t="COMPRESSION"></div>
+                                                      <small id="ctype" style="text-align:center"></small>
+                                                    </div>
+                                                    
+                                                    <div class="card" style="text-align:center">
+                                                      TOTAL REDUCIBLE
+                                                      <div class="big" id="total">0 tok</div>
+                                                    </div>
+                                                    
+                                                    <script src="./js/app.js"></script>
+                                                    <script src="./js/synmini-core.js"></script>
+                                                    <script src="./js/synmini-ui.js"></script>
+                                                  </body>
+                                                </html>

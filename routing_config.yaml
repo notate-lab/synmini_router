@@ -1,0 +1,59 @@
+routing_weights:
+  domain_score: 0.45
+  kv_cache_hit: 0.40
+  server_capacity: 0.15
+
+thresholds:
+  semantic_hit_min: 0.72
+  fallback_min_score: 0.30
+
+targets:
+  - id: "target_tech_infra"
+    enabled: true
+    domain_tags: ["情報", "電気", "機械", "工学", "交通", "node_gpu_tech"]
+    llm_server:
+      node_name: "gpu-server-01"
+      endpoint: "http://10.0.1"
+      initial_load: 0.15
+      warmup_text: "社内システムに記録されたサーバー障害のログと、通信帯域幅および暗号化の集計テーブルです。"
+      cached_prefix: "[DOMAIN:情報] [TAGS:サーバー障害,ネットワーク,通信帯域幅]"
+    agent_name: "IT_Incident_Response_Agent"
+    target_db: "db_infra_logs"
+
+  - id: "target_medical_bio"
+    enabled: true
+    domain_tags: ["医療", "医学", "薬学", "生物", "化学", "食品", "node_gpu_bio"]
+    llm_server:
+      node_name: "gpu-server-02"
+      endpoint: "http://10.0.1"
+      initial_load: 0.25
+      warmup_text: "社内システムに記録されたワクチン接種のログと、臨床検査および感染症の集計テーブルです。"
+      cached_prefix: "[DOMAIN:医療] [TAGS:ワクチン接種,臨床検査,感染症]"
+    agent_name: "Healthcare_Support_Agent"
+    target_db: "db_medical_knowledge"
+
+  - id: "target_corp_legal"
+    enabled: true
+    domain_tags: ["ビジネス", "経済", "法律", "政治", "金融", "商品", "node_gpu_corp"]
+    llm_server:
+      node_name: "gpu-server-03"
+      endpoint: "http://10.0.1"
+      initial_load: 0.30
+      warmup_text: "欧州連合が電気自動車の優遇措置で除外を検討し、自動車メーカーの販売戦略に影響が出る。"
+      cached_prefix: "[DOMAIN:ビジネス] [TAGS:販売戦略,優遇措置,規制]"
+    agent_name: "Corporate_Legal_Agent"
+    target_db: "db_corporate_docs"
+
+  - id: "target_general_slm"
+    enabled: true
+    is_fallback: true
+    domain_tags: ["一般", "node_cpu_slm"]
+    llm_server:
+      node_name: "cpu-slm-node-01"
+      endpoint: "http://10.0.2"
+      initial_load: 0.10
+      warmup_text: "連絡事項の補足として雑談メモの名前のみ記載された一時メモです。"
+      cached_prefix: "[DOMAIN:一般] [TAGS:連絡事項,メモ]"
+    agent_name: "General_FAQ_Bot"
+    target_db: "db_archive_logs"
+

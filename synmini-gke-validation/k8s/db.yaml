@@ -1,0 +1,158 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sales-db-pvc
+  namespace: synmini
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: customer-db-pvc
+  namespace: synmini
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: documents-db-pvc
+  namespace: synmini
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sales-db
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sales-db}
+  template:
+    metadata:
+      labels: {app: sales-db}
+    spec:
+      containers:
+      - name: db-api
+        image: DB_IMAGE
+        imagePullPolicy: Always
+        env:
+        - {name: DB_NAME, value: sales_db}
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+        volumeMounts:
+        - {name: dbdata, mountPath: /data}
+      volumes:
+      - name: dbdata
+        persistentVolumeClaim: {claimName: sales-db-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sales-db
+  namespace: synmini
+spec:
+  selector: {app: sales-db}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-db
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: customer-db}
+  template:
+    metadata:
+      labels: {app: customer-db}
+    spec:
+      containers:
+      - name: db-api
+        image: DB_IMAGE
+        imagePullPolicy: Always
+        env:
+        - {name: DB_NAME, value: customer_db}
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+        volumeMounts:
+        - {name: dbdata, mountPath: /data}
+      volumes:
+      - name: dbdata
+        persistentVolumeClaim: {claimName: customer-db-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-db
+  namespace: synmini
+spec:
+  selector: {app: customer-db}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: documents-db
+  namespace: synmini
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: documents-db}
+  template:
+    metadata:
+      labels: {app: documents-db}
+    spec:
+      containers:
+      - name: db-api
+        image: DB_IMAGE
+        imagePullPolicy: Always
+        env:
+        - {name: DB_NAME, value: documents_db}
+        ports: [{containerPort: 8000}]
+        readinessProbe:
+          httpGet: {path: /health, port: 8000}
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+        resources:
+          requests: {cpu: 100m, memory: 128Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+        volumeMounts:
+        - {name: dbdata, mountPath: /data}
+      volumes:
+      - name: dbdata
+        persistentVolumeClaim: {claimName: documents-db-pvc}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: documents-db
+  namespace: synmini
+spec:
+  selector: {app: documents-db}
+  ports: [{name: http, port: 8000, targetPort: 8000}]
